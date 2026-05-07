@@ -1,0 +1,1545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI in E-commerce — Complete Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --bg2: #12121a;
+    --bg3: #1a1a26;
+    --card: #16161f;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.13);
+    --accent: #6c63ff;
+    --accent2: #ff6b6b;
+    --accent3: #43e8b0;
+    --text: #f0eeff;
+    --muted: #8884aa;
+    --muted2: #5a5878;
+    --tag: rgba(108,99,255,0.15);
+    --tag-border: rgba(108,99,255,0.3);
+    --font-head: 'Syne', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+    --radius: 14px;
+    --radius-sm: 8px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.7;
+    min-height: 100vh;
+  }
+
+  /* ─── NOISE OVERLAY ─── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+    opacity: 0.025;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ─── HEADER ─── */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(10,10,15,0.92);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .logo {
+    font-family: var(--font-head);
+    font-size: 18px;
+    font-weight: 800;
+    background: linear-gradient(135deg, #6c63ff, #43e8b0);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .header-controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 1;
+    justify-content: flex-end;
+    max-width: 700px;
+    margin-left: auto;
+  }
+
+  .search-wrap {
+    position: relative;
+    flex: 1;
+    max-width: 320px;
+  }
+
+  .search-wrap svg {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    pointer-events: none;
+    width: 16px;
+    height: 16px;
+  }
+
+  #search-input {
+    width: 100%;
+    background: var(--bg3);
+    border: 1px solid var(--border2);
+    border-radius: 40px;
+    padding: 9px 16px 9px 38px;
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  #search-input::placeholder { color: var(--muted2); }
+  #search-input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(108,99,255,0.15);
+  }
+
+  .dept-select {
+    background: var(--bg3);
+    border: 1px solid var(--border2);
+    border-radius: 40px;
+    padding: 9px 36px 9px 16px;
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 14px;
+    outline: none;
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238884aa' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    transition: border-color 0.2s;
+    max-width: 200px;
+  }
+  .dept-select:focus { border-color: var(--accent); }
+  .dept-select option { background: #1a1a26; }
+
+  /* ─── HERO ─── */
+  .hero {
+    position: relative;
+    padding: 80px 2rem 60px;
+    text-align: center;
+    overflow: hidden;
+  }
+
+  .hero-glow {
+    position: absolute;
+    top: -80px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 600px;
+    height: 400px;
+    background: radial-gradient(ellipse, rgba(108,99,255,0.18) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--tag);
+    border: 1px solid var(--tag-border);
+    border-radius: 40px;
+    padding: 6px 16px;
+    font-size: 13px;
+    color: #a59fff;
+    margin-bottom: 24px;
+    letter-spacing: 0.02em;
+  }
+
+  .hero-badge span {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent3);
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.8); }
+  }
+
+  .hero h1 {
+    font-family: var(--font-head);
+    font-size: clamp(2.2rem, 5vw, 4rem);
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    max-width: 800px;
+    margin: 0 auto 16px;
+  }
+
+  .hero h1 .grad {
+    background: linear-gradient(135deg, #6c63ff 0%, #43e8b0 50%, #ff6b6b 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero p {
+    color: var(--muted);
+    max-width: 560px;
+    margin: 0 auto 36px;
+    font-size: 17px;
+    font-weight: 300;
+  }
+
+  .hero-stats {
+    display: flex;
+    justify-content: center;
+    gap: 40px;
+    flex-wrap: wrap;
+  }
+
+  .stat {
+    text-align: center;
+  }
+  .stat-num {
+    font-family: var(--font-head);
+    font-size: 28px;
+    font-weight: 800;
+    background: linear-gradient(135deg, #6c63ff, #43e8b0);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .stat-label {
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  /* ─── SECTION CONTAINERS ─── */
+  .container {
+    max-width: 1140px;
+    margin: 0 auto;
+    padding: 0 2rem;
+  }
+
+  section {
+    padding: 64px 0;
+    border-top: 1px solid var(--border);
+    position: relative;
+    z-index: 1;
+  }
+
+  .section-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 12px;
+  }
+
+  .section-label::before {
+    content: '';
+    width: 20px;
+    height: 1px;
+    background: var(--accent);
+  }
+
+  h2.section-title {
+    font-family: var(--font-head);
+    font-size: clamp(1.6rem, 3vw, 2.4rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin-bottom: 40px;
+    color: var(--text);
+  }
+
+  /* ─── OVERVIEW TABLE ─── */
+  .overview-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 16px;
+  }
+
+  .overview-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .overview-card:hover {
+    border-color: var(--border2);
+    transform: translateY(-2px);
+  }
+
+  .dept-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+
+  .overview-card h3 {
+    font-family: var(--font-head);
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .overview-card p {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  /* ─── TOOLS GRID ─── */
+  .tools-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 12px;
+  }
+
+  .tool-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    text-decoration: none;
+    color: var(--text);
+    transition: border-color 0.2s, background 0.2s, transform 0.2s;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .tool-card:hover {
+    border-color: var(--accent);
+    background: var(--bg3);
+    transform: translateY(-2px);
+  }
+
+  .tool-logo {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+  }
+
+  .tool-name {
+    font-family: var(--font-head);
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .tool-desc {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  /* ─── DEPT SECTIONS ─── */
+  .dept-section {
+    scroll-margin-top: 80px;
+  }
+
+  .dept-header {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 32px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .dept-icon-lg {
+    width: 64px;
+    height: 64px;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    flex-shrink: 0;
+  }
+
+  .dept-header h2 {
+    font-family: var(--font-head);
+    font-size: clamp(1.4rem, 2.5vw, 1.9rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin-bottom: 4px;
+  }
+
+  .dept-header p {
+    font-size: 14px;
+    color: var(--muted);
+  }
+
+  .dept-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 28px;
+  }
+
+  .tag {
+    background: var(--tag);
+    border: 1px solid var(--tag-border);
+    border-radius: 40px;
+    padding: 4px 12px;
+    font-size: 12px;
+    color: #a59fff;
+    letter-spacing: 0.02em;
+  }
+
+  .dept-body {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+  @media (max-width: 700px) {
+    .dept-body { grid-template-columns: 1fr; }
+    .header-controls { gap: 8px; }
+    .dept-select { max-width: 150px; }
+    .logo { font-size: 14px; }
+  }
+
+  .dept-col h4 {
+    font-family: var(--font-head);
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent3);
+    margin-bottom: 14px;
+  }
+
+  .feature-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .feature-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 14px;
+    color: var(--text);
+  }
+
+  .feature-list li::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    flex-shrink: 0;
+    margin-top: 8px;
+  }
+
+  .benefit-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .benefit-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 14px;
+    color: var(--text);
+  }
+
+  .benefit-list li::before {
+    content: '✓';
+    color: var(--accent3);
+    font-size: 13px;
+    font-weight: 600;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .example-box {
+    grid-column: 1 / -1;
+    background: linear-gradient(135deg, rgba(108,99,255,0.08), rgba(67,232,176,0.05));
+    border: 1px solid rgba(108,99,255,0.2);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    margin-top: 8px;
+  }
+
+  .example-box h4 {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 10px;
+  }
+
+  .example-box p {
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.7;
+  }
+
+  .example-box strong {
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  /* ─── PROMPT SECTION ─── */
+  .prompt-pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-top: 20px;
+  }
+  @media (max-width: 640px) { .prompt-pair { grid-template-columns: 1fr; } }
+
+  .prompt-box {
+    border-radius: var(--radius);
+    padding: 20px;
+    font-size: 14px;
+    line-height: 1.7;
+  }
+
+  .prompt-box.weak {
+    background: rgba(255,107,107,0.07);
+    border: 1px solid rgba(255,107,107,0.2);
+  }
+  .prompt-box.better {
+    background: rgba(67,232,176,0.07);
+    border: 1px solid rgba(67,232,176,0.2);
+  }
+
+  .prompt-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .prompt-box.weak .prompt-label { color: var(--accent2); }
+  .prompt-box.better .prompt-label { color: var(--accent3); }
+
+  .prompt-text {
+    font-family: 'Courier New', monospace;
+    font-size: 13.5px;
+    color: var(--text);
+    line-height: 1.6;
+  }
+
+  /* ─── MINDSET SECTION ─── */
+  .mindset-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+  @media (max-width: 740px) { .mindset-grid { grid-template-columns: 1fr; } }
+
+  .mindset-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .mindset-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+  }
+  .mindset-card.c1::before { background: linear-gradient(90deg, #6c63ff, transparent); }
+  .mindset-card.c2::before { background: linear-gradient(90deg, #43e8b0, transparent); }
+  .mindset-card.c3::before { background: linear-gradient(90deg, #ff6b6b, transparent); }
+
+  .mindset-num {
+    font-family: var(--font-head);
+    font-size: 48px;
+    font-weight: 800;
+    opacity: 0.07;
+    position: absolute;
+    top: 8px;
+    right: 16px;
+    line-height: 1;
+  }
+
+  .mindset-card h3 {
+    font-family: var(--font-head);
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+
+  .mindset-card p {
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.65;
+  }
+
+  /* ─── CTA / FOOTER ─── */
+  .cta-section {
+    text-align: center;
+    padding: 80px 2rem;
+    border-top: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .cta-glow {
+    position: absolute;
+    bottom: -100px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 500px;
+    height: 300px;
+    background: radial-gradient(ellipse, rgba(67,232,176,0.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .cta-section h2 {
+    font-family: var(--font-head);
+    font-size: clamp(1.6rem, 3vw, 2.4rem);
+    font-weight: 800;
+    margin-bottom: 16px;
+    letter-spacing: -0.02em;
+  }
+
+  .cta-section p {
+    color: var(--muted);
+    max-width: 500px;
+    margin: 0 auto 32px;
+    font-size: 16px;
+  }
+
+  .cta-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--accent);
+    color: #fff;
+    padding: 14px 32px;
+    border-radius: 40px;
+    text-decoration: none;
+    font-family: var(--font-head);
+    font-size: 15px;
+    font-weight: 600;
+    transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
+    border: none;
+    cursor: pointer;
+  }
+  .cta-btn:hover {
+    background: #5a52e0;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(108,99,255,0.35);
+  }
+
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 24px 2rem;
+    text-align: center;
+    font-size: 13px;
+    color: var(--muted2);
+  }
+
+  /* ─── SEARCH HIGHLIGHT ─── */
+  .search-hidden { display: none !important; }
+  .search-match { border-color: rgba(108,99,255,0.5) !important; }
+
+  /* ─── NO RESULTS ─── */
+  .no-results {
+    display: none;
+    text-align: center;
+    padding: 40px;
+    color: var(--muted);
+    font-size: 15px;
+  }
+
+  /* ─── DEPT ILLUSTRATION ─── */
+  .dept-illustration {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 20px;
+  }
+
+  .dept-illustration svg {
+    opacity: 0.7;
+  }
+
+  /* ANIMATIONS */
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .animate-in {
+    animation: fadeInUp 0.5s ease forwards;
+  }
+
+  .dept-section { animation: fadeInUp 0.4s ease both; }
+  .dept-section:nth-child(2) { animation-delay: 0.05s; }
+  .dept-section:nth-child(3) { animation-delay: 0.1s; }
+  .dept-section:nth-child(4) { animation-delay: 0.15s; }
+
+  /* ─── ILLUSTRATION AREA ─── */
+  .hero-illustration {
+    max-width: 600px;
+    margin: 36px auto 0;
+  }
+</style>
+</head>
+<body>
+
+<!-- ─── HEADER ─── -->
+<header>
+  <div class="logo">AI × E-commerce</div>
+  <div class="header-controls">
+    <div class="search-wrap">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" id="search-input" placeholder="Search your department…" oninput="handleSearch(this.value)" />
+    </div>
+    <select class="dept-select" id="dept-select" onchange="navigateToDept(this.value)">
+      <option value="">Jump to Department</option>
+      <option value="listing">Listing Team</option>
+      <option value="ads">Amazon Ads & PPC</option>
+      <option value="marketing">Marketing & Social</option>
+      <option value="support">Customer Support</option>
+      <option value="operations">Operations & Inventory</option>
+      <option value="design">Design & Creative</option>
+      <option value="leadership">Leadership & Management</option>
+      <option value="hr">HR & Training</option>
+      <option value="d2c">D2C & Shopify</option>
+      <option value="automation">Automation & Productivity</option>
+    </select>
+  </div>
+</header>
+
+<!-- ─── HERO ─── -->
+<div class="hero">
+  <div class="hero-glow"></div>
+  <div class="hero-badge">
+    <span></span> Complete AI Guide for E-commerce Teams
+  </div>
+  <h1>AI is the new <span class="grad">competitive edge</span> in E-commerce</h1>
+  <p>A complete playbook for teams across Amazon, Flipkart, Meesho, Myntra &amp; D2C brands — from listings to leadership.</p>
+  <div class="hero-stats">
+    <div class="stat">
+      <div class="stat-num">10+</div>
+      <div class="stat-label">Departments</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">50+</div>
+      <div class="stat-label">Use Cases</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">10</div>
+      <div class="stat-label">AI Tools</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">5</div>
+      <div class="stat-label">Platforms</div>
+    </div>
+  </div>
+  <!-- HERO SVG ILLUSTRATION -->
+  <div class="hero-illustration">
+    <svg viewBox="0 0 580 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect x="10" y="40" width="100" height="80" rx="10" fill="#16161f" stroke="rgba(108,99,255,0.3)" stroke-width="1"/>
+      <text x="60" y="70" font-family="DM Sans,sans-serif" font-size="9" fill="#8884aa" text-anchor="middle">Amazon</text>
+      <rect x="20" y="80" width="80" height="8" rx="3" fill="rgba(108,99,255,0.2)"/>
+      <rect x="20" y="94" width="60" height="6" rx="3" fill="rgba(108,99,255,0.1)"/>
+      <rect x="20" y="106" width="70" height="6" rx="3" fill="rgba(108,99,255,0.1)"/>
+      <!-- arrow -->
+      <line x1="112" y1="80" x2="148" y2="80" stroke="rgba(108,99,255,0.4)" stroke-width="1.5" stroke-dasharray="3 2"/>
+      <polygon points="148,76 155,80 148,84" fill="rgba(108,99,255,0.4)"/>
+      <!-- AI box -->
+      <rect x="158" y="28" width="110" height="104" rx="12" fill="#1a1a26" stroke="rgba(108,99,255,0.6)" stroke-width="1.5"/>
+      <text x="213" y="60" font-family="Syne,sans-serif" font-size="12" font-weight="700" fill="#6c63ff" text-anchor="middle">AI Engine</text>
+      <rect x="170" y="70" width="86" height="6" rx="2" fill="rgba(108,99,255,0.25)"/>
+      <rect x="170" y="82" width="70" height="6" rx="2" fill="rgba(67,232,176,0.2)"/>
+      <rect x="170" y="94" width="78" height="6" rx="2" fill="rgba(255,107,107,0.15)"/>
+      <rect x="170" y="106" width="60" height="6" rx="2" fill="rgba(108,99,255,0.15)"/>
+      <!-- arrows out -->
+      <line x1="270" y1="65" x2="306" y2="50" stroke="rgba(67,232,176,0.4)" stroke-width="1.5" stroke-dasharray="3 2"/>
+      <polygon points="306,45 313,50 306,56" fill="rgba(67,232,176,0.4)" transform="rotate(-15 306 50)"/>
+      <line x1="270" y1="80" x2="306" y2="80" stroke="rgba(108,99,255,0.4)" stroke-width="1.5" stroke-dasharray="3 2"/>
+      <polygon points="306,76 313,80 306,84" fill="rgba(108,99,255,0.4)"/>
+      <line x1="270" y1="95" x2="306" y2="110" stroke="rgba(255,107,107,0.4)" stroke-width="1.5" stroke-dasharray="3 2"/>
+      <polygon points="306,106 313,111 305,116" fill="rgba(255,107,107,0.4)"/>
+      <!-- output cards -->
+      <rect x="315" y="30" width="100" height="36" rx="8" fill="#16161f" stroke="rgba(67,232,176,0.3)" stroke-width="1"/>
+      <text x="325" y="48" font-family="DM Sans,sans-serif" font-size="8" fill="#43e8b0">✓ SEO Title</text>
+      <text x="325" y="59" font-family="DM Sans,sans-serif" font-size="8" fill="#8884aa">5 bullet points</text>
+      <rect x="315" y="72" width="100" height="36" rx="8" fill="#16161f" stroke="rgba(108,99,255,0.3)" stroke-width="1"/>
+      <text x="325" y="90" font-family="DM Sans,sans-serif" font-size="8" fill="#a59fff">📈 Ad Copy</text>
+      <text x="325" y="101" font-family="DM Sans,sans-serif" font-size="8" fill="#8884aa">PPC Keywords</text>
+      <rect x="315" y="114" width="100" height="36" rx="8" fill="#16161f" stroke="rgba(255,107,107,0.3)" stroke-width="1"/>
+      <text x="325" y="132" font-family="DM Sans,sans-serif" font-size="8" fill="#ff6b6b">🎬 Reel Script</text>
+      <text x="325" y="143" font-family="DM Sans,sans-serif" font-size="8" fill="#8884aa">Social Caption</text>
+      <!-- far arrow -->
+      <line x1="418" y1="80" x2="452" y2="80" stroke="rgba(255,255,255,0.1)" stroke-width="1.5" stroke-dasharray="3 2"/>
+      <polygon points="452,76 459,80 452,84" fill="rgba(255,255,255,0.1)"/>
+      <!-- final box -->
+      <rect x="462" y="48" width="100" height="64" rx="10" fill="#16161f" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+      <text x="512" y="72" font-family="Syne,sans-serif" font-size="9" font-weight="700" fill="#f0eeff" text-anchor="middle">Growth</text>
+      <text x="512" y="88" font-family="DM Sans,sans-serif" font-size="8" fill="#43e8b0" text-anchor="middle">↑ Faster</text>
+      <text x="512" y="102" font-family="DM Sans,sans-serif" font-size="8" fill="#43e8b0" text-anchor="middle">↑ Smarter</text>
+    </svg>
+  </div>
+</div>
+
+<!-- ─── QUICK OVERVIEW ─── -->
+<section>
+  <div class="container">
+    <div class="section-label">Overview</div>
+    <h2 class="section-title">What AI does for each team</h2>
+    <div class="overview-grid" id="overview-grid">
+
+      <div class="overview-card" data-search="listing catalog amazon seo flipkart meesho myntra product title description keywords">
+        <div class="dept-icon" style="background:rgba(108,99,255,0.12); color:#a59fff;">🗂️</div>
+        <div>
+          <h3>Listing Team</h3>
+          <p>SEO titles, bullet points, keywords & catalog formatting across all platforms.</p>
+        </div>
+      </div>
+
+      <div class="overview-card" data-search="amazon ads ppc performance marketing google meta roas cpc ctr">
+        <div class="dept-icon" style="background:rgba(255,107,107,0.1); color:#ff9999;">📈</div>
+        <div>
+          <h3>Amazon Ads & PPC</h3>
+          <p>Campaign optimization, keyword targeting, ad copy & ROAS analysis.</p>
+        </div>
+      </div>
+
+      <div class="overview-card" data-search="marketing social media instagram reels creative branding content">
+        <div class="dept-icon" style="background:rgba(67,232,176,0.1); color:#43e8b0;">📣</div>
+        <div>
+          <h3>Marketing & Social</h3>
+          <p>Reels ideas, captions, email campaigns, ad creatives & influencer briefs.</p>
+        </div>
+      </div>
+
+      <div class="overview-card" data-search="customer support chatbot automation replies tickets refund order">
+        <div class="dept-icon" style="background:rgba(255,200,50,0.1); color:#ffc832;">💬</div>
+        <div>
+          <h3>Customer Support</h3>
+          <p>Auto-replies, FAQ handling, ticket summaries & 24/7 support automation.</p>
+        </div>
+      </div>
+
+      <div class="overview-card" data-search="operations inventory forecasting supply chain analytics demand">
+        <div class="dept-icon" style="background:rgba(108,99,255,0.12); color:#a59fff;">📦</div>
+        <div>
+          <h3>Operations & Inventory</h3>
+          <p>Demand forecasting, reorder alerts, slow-moving SKU detection & trend analysis.</p>
+        </div>
+      </div>
+
+      <div class="overview-card" data-search="design creative product images branding visual content banners mockups">
+        <div class="dept-icon" style="background:rgba(255,107,107,0.1); color:#ff9999;">🎨</div>
+        <div>
+          <h3>Design & Creative</h3>
+          <p>Background removal, lifestyle images, banners, mockups & creative scaling.</p>
+        </div>
+      </div>
+
+      <div class="overview-card" data-search="leadership management reporting decision making strategy dashboards">
+        <div class="dept-icon" style="background:rgba(67,232,176,0.1); color:#43e8b0;">🏆</div>
+        <div>
+          <h3>Leadership & Management</h3>
+          <p>Summarize reports, generate presentations & support strategic planning.</p>
+        </div>
+      </div>
+
+      <div class="overview-card" data-search="hr training documentation hiring sop onboarding">
+        <div class="dept-icon" style="background:rgba(255,200,50,0.1); color:#ffc832;">🧑‍💼</div>
+        <div>
+          <h3>HR & Training</h3>
+          <p>Job descriptions, SOPs, onboarding materials & meeting summaries.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ─── TOOLS SECTION ─── -->
+<section>
+  <div class="container">
+    <div class="section-label">Tools</div>
+    <h2 class="section-title">Best AI tools for e-commerce teams</h2>
+    <div class="tools-grid" id="tools-grid">
+
+      <a href="https://chatgpt.com" target="_blank" class="tool-card" data-search="chatgpt writing analysis brainstorming productivity openai">
+        <div class="tool-logo" style="background:rgba(16,163,127,0.12); color:#10a37f;">💬</div>
+        <div class="tool-name">ChatGPT</div>
+        <div class="tool-desc">Writing, analysis, brainstorming & general productivity.</div>
+      </a>
+
+      <a href="https://claude.ai" target="_blank" class="tool-card" data-search="claude long form documents sop workflows structured anthropic">
+        <div class="tool-logo" style="background:rgba(108,99,255,0.12); color:#a59fff;">🤖</div>
+        <div class="tool-name">Claude</div>
+        <div class="tool-desc">Long-form documents, SOPs & structured workflows.</div>
+      </a>
+
+      <a href="https://www.canva.com" target="_blank" class="tool-card" data-search="canva design presentations ai visual creatives">
+        <div class="tool-logo" style="background:rgba(255,107,107,0.1); color:#ff9999;">🖼️</div>
+        <div class="tool-name">Canva</div>
+        <div class="tool-desc">AI-based design, presentations & brand creatives.</div>
+      </a>
+
+      <a href="https://www.capcut.com" target="_blank" class="tool-card" data-search="capcut video editing reels ai auto">
+        <div class="tool-logo" style="background:rgba(67,232,176,0.1); color:#43e8b0;">🎬</div>
+        <div class="tool-name">CapCut</div>
+        <div class="tool-desc">AI video editing, reels & short-form content.</div>
+      </a>
+
+      <a href="https://www.perplexity.ai" target="_blank" class="tool-card" data-search="perplexity research search ai powered">
+        <div class="tool-logo" style="background:rgba(255,200,50,0.1); color:#ffc832;">🔍</div>
+        <div class="tool-name">Perplexity</div>
+        <div class="tool-desc">AI-powered research with cited sources.</div>
+      </a>
+
+      <a href="https://zapier.com" target="_blank" class="tool-card" data-search="zapier automation workflow apps integration nocode">
+        <div class="tool-logo" style="background:rgba(255,107,107,0.1); color:#ff9999;">⚡</div>
+        <div class="tool-name">Zapier</div>
+        <div class="tool-desc">Automation between apps & workflow triggers.</div>
+      </a>
+
+      <a href="https://www.helium10.com" target="_blank" class="tool-card" data-search="helium10 amazon keyword listing optimization seo">
+        <div class="tool-logo" style="background:rgba(108,99,255,0.12); color:#a59fff;">🔑</div>
+        <div class="tool-name">Helium 10</div>
+        <div class="tool-desc">Amazon keyword & listing optimization suite.</div>
+      </a>
+
+      <a href="https://www.klaviyo.com" target="_blank" class="tool-card" data-search="klaviyo email sms automation marketing">
+        <div class="tool-logo" style="background:rgba(67,232,176,0.1); color:#43e8b0;">📧</div>
+        <div class="tool-name">Klaviyo</div>
+        <div class="tool-desc">Email & SMS marketing automation for e-commerce.</div>
+      </a>
+
+      <a href="https://www.junglescout.com" target="_blank" class="tool-card" data-search="jungle scout amazon product research insights">
+        <div class="tool-logo" style="background:rgba(255,200,50,0.1); color:#ffc832;">🌿</div>
+        <div class="tool-name">Jungle Scout</div>
+        <div class="tool-desc">Amazon product research & market insights.</div>
+      </a>
+
+      <a href="https://www.tidio.com" target="_blank" class="tool-card" data-search="tidio chatbot customer support ai live chat">
+        <div class="tool-logo" style="background:rgba(255,107,107,0.1); color:#ff9999;">🤝</div>
+        <div class="tool-name">Tidio</div>
+        <div class="tool-desc">AI chatbot for customer support & live chat.</div>
+      </a>
+
+    </div>
+  </div>
+</section>
+
+<!-- ─── DEPARTMENT SECTIONS ─── -->
+<section>
+  <div class="container">
+    <div class="section-label">Departments</div>
+    <h2 class="section-title">Detailed AI use cases by department</h2>
+
+    <div id="dept-no-results" class="no-results">No departments match your search. Try different keywords.</div>
+
+    <!-- 1. LISTING TEAM -->
+    <div class="dept-section" id="listing" data-search="listing catalog amazon seo flipkart meesho myntra product title description keywords bullet points a+ content backend">
+      <div class="dept-header">
+        <div class="dept-icon-lg" style="background:rgba(108,99,255,0.12); color:#a59fff; font-size:28px;">🗂️</div>
+        <div>
+          <h2>Marketplace Listing Team</h2>
+          <p>Amazon · Flipkart · Meesho · Myntra · Shopify · D2C websites</p>
+        </div>
+      </div>
+      <div class="dept-tags">
+        <span class="tag">#Listing</span><span class="tag">#Catalog</span><span class="tag">#AmazonSEO</span><span class="tag">#Flipkart</span><span class="tag">#Meesho</span><span class="tag">#Myntra</span><span class="tag">#ProductListing</span>
+      </div>
+      <!-- SVG for listing -->
+      <div class="dept-illustration">
+        <svg viewBox="0 0 500 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="10" y="15" width="120" height="70" rx="8" fill="#16161f" stroke="rgba(108,99,255,0.25)" stroke-width="1"/>
+          <rect x="20" y="25" width="40" height="40" rx="4" fill="rgba(108,99,255,0.12)"/>
+          <text x="40" y="50" font-size="18" text-anchor="middle" font-family="sans-serif">📸</text>
+          <rect x="68" y="27" width="50" height="5" rx="2" fill="rgba(108,99,255,0.3)"/>
+          <rect x="68" y="36" width="40" height="4" rx="2" fill="rgba(255,255,255,0.08)"/>
+          <rect x="68" y="44" width="45" height="4" rx="2" fill="rgba(255,255,255,0.06)"/>
+          <rect x="20" y="72" width="100" height="5" rx="2" fill="rgba(108,99,255,0.15)"/>
+          <text x="140" y="52" font-family="sans-serif" font-size="22" fill="rgba(108,99,255,0.5)">→</text>
+          <rect x="168" y="15" width="155" height="70" rx="8" fill="#1a1a26" stroke="rgba(108,99,255,0.4)" stroke-width="1.5"/>
+          <text x="245" y="38" font-family="sans-serif" font-size="9" fill="#a59fff" text-anchor="middle" font-weight="600">AI Generated</text>
+          <rect x="178" y="44" width="135" height="5" rx="2" fill="rgba(108,99,255,0.3)"/>
+          <rect x="178" y="54" width="110" height="4" rx="2" fill="rgba(67,232,176,0.2)"/>
+          <rect x="178" y="63" width="125" height="4" rx="2" fill="rgba(67,232,176,0.15)"/>
+          <rect x="178" y="72" width="100" height="4" rx="2" fill="rgba(67,232,176,0.12)"/>
+          <text x="335" y="52" font-family="sans-serif" font-size="22" fill="rgba(67,232,176,0.4)">→</text>
+          <rect x="358" y="10" width="80" height="26" rx="6" fill="#16161f" stroke="rgba(67,232,176,0.25)" stroke-width="1"/>
+          <text x="398" y="27" font-family="sans-serif" font-size="8" fill="#43e8b0" text-anchor="middle">Amazon ✓</text>
+          <rect x="358" y="42" width="80" height="26" rx="6" fill="#16161f" stroke="rgba(108,99,255,0.2)" stroke-width="1"/>
+          <text x="398" y="59" font-family="sans-serif" font-size="8" fill="#a59fff" text-anchor="middle">Flipkart ✓</text>
+          <rect x="358" y="74" width="80" height="26" rx="6" fill="#16161f" stroke="rgba(255,107,107,0.2)" stroke-width="1"/>
+          <text x="398" y="91" font-family="sans-serif" font-size="8" fill="#ff9999" text-anchor="middle">Meesho ✓</text>
+        </svg>
+      </div>
+      <div class="dept-body">
+        <div class="dept-col">
+          <h4>How AI helps</h4>
+          <ul class="feature-list">
+            <li>Generate SEO-friendly product titles for every platform</li>
+            <li>Write keyword-rich bullet points automatically</li>
+            <li>Suggest backend search terms and hidden keywords</li>
+            <li>Translate and localize listings for regional markets</li>
+            <li>Standardize catalog formatting at scale</li>
+            <li>Draft A+ content and enhanced brand content</li>
+          </ul>
+        </div>
+        <div class="dept-col">
+          <h4>Key benefits</h4>
+          <ul class="benefit-list">
+            <li>Faster product uploads across platforms</li>
+            <li>Better discoverability & organic ranking</li>
+            <li>Consistent quality across thousands of SKUs</li>
+            <li>Reduced dependency on external copywriters</li>
+          </ul>
+        </div>
+        <div class="example-box">
+          <h4>Practical example</h4>
+          <p>Upload a <strong>product image + specs + brand details</strong> → AI generates an Amazon title, 5 bullet points, meta description, backend keywords, and a social media caption — all within seconds.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. ADS TEAM -->
+    <div class="dept-section" id="ads" data-search="amazon ads ppc performance marketing google meta roas cpc ctr keywords negative bidding campaigns">
+      <div class="dept-header">
+        <div class="dept-icon-lg" style="background:rgba(255,107,107,0.1); color:#ff9999; font-size:28px;">📈</div>
+        <div>
+          <h2>Amazon Ads & Performance Marketing</h2>
+          <p>Amazon PPC · Meta Ads · Google Ads · ROAS optimization</p>
+        </div>
+      </div>
+      <div class="dept-tags">
+        <span class="tag">#AmazonAds</span><span class="tag">#PPC</span><span class="tag">#MetaAds</span><span class="tag">#GoogleAds</span><span class="tag">#ROAS</span><span class="tag">#PerformanceMarketing</span>
+      </div>
+      <div class="dept-illustration">
+        <svg viewBox="0 0 500 90" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="10" y="20" width="130" height="55" rx="8" fill="#16161f" stroke="rgba(255,107,107,0.2)" stroke-width="1"/>
+          <text x="75" y="38" font-family="sans-serif" font-size="8" fill="#8884aa" text-anchor="middle">Campaign Report</text>
+          <rect x="20" y="44" width="110" height="6" rx="2" fill="rgba(255,107,107,0.15)"/>
+          <rect x="20" y="54" width="85" height="5" rx="2" fill="rgba(255,255,255,0.06)"/>
+          <rect x="20" y="63" width="95" height="5" rx="2" fill="rgba(255,255,255,0.05)"/>
+          <text x="152" y="50" font-family="sans-serif" font-size="22" fill="rgba(255,107,107,0.5)">→</text>
+          <rect x="170" y="10" width="160" height="75" rx="8" fill="#1a1a26" stroke="rgba(255,107,107,0.4)" stroke-width="1.5"/>
+          <text x="250" y="32" font-family="sans-serif" font-size="9" fill="#ff9999" text-anchor="middle" font-weight="600">AI Analysis</text>
+          <rect x="180" y="38" width="140" height="5" rx="2" fill="rgba(67,232,176,0.25)"/>
+          <text x="185" y="37" font-family="sans-serif" font-size="7" fill="#43e8b0">✓ Scale these</text>
+          <rect x="180" y="50" width="120" height="5" rx="2" fill="rgba(255,107,107,0.2)"/>
+          <text x="185" y="49" font-family="sans-serif" font-size="7" fill="#ff9999">✗ Pause these</text>
+          <rect x="180" y="62" width="130" height="5" rx="2" fill="rgba(108,99,255,0.2)"/>
+          <text x="185" y="61" font-family="sans-serif" font-size="7" fill="#a59fff">+ New keywords</text>
+          <rect x="180" y="74" width="100" height="5" rx="2" fill="rgba(255,200,50,0.2)"/>
+          <text x="185" y="73" font-family="sans-serif" font-size="7" fill="#ffc832">↓ Reduce bids</text>
+          <text x="342" y="50" font-family="sans-serif" font-size="22" fill="rgba(67,232,176,0.4)">→</text>
+          <rect x="362" y="20" width="120" height="55" rx="8" fill="#16161f" stroke="rgba(67,232,176,0.25)" stroke-width="1"/>
+          <text x="422" y="40" font-family="sans-serif" font-size="9" fill="#43e8b0" text-anchor="middle">Better ROAS</text>
+          <text x="422" y="54" font-family="sans-serif" font-size="18" text-anchor="middle">📊</text>
+          <text x="422" y="68" font-family="sans-serif" font-size="8" fill="#8884aa" text-anchor="middle">Less waste</text>
+        </svg>
+      </div>
+      <div class="dept-body">
+        <div class="dept-col">
+          <h4>How AI helps</h4>
+          <ul class="feature-list">
+            <li>Generate high-converting PPC keyword lists</li>
+            <li>Suggest negative keywords to reduce wasted spend</li>
+            <li>Create ad copy variants for A/B testing</li>
+            <li>Analyze campaign reports and identify patterns</li>
+            <li>Flag poor-performing campaigns automatically</li>
+            <li>Recommend scaling opportunities based on ROAS</li>
+          </ul>
+        </div>
+        <div class="dept-col">
+          <h4>Key benefits</h4>
+          <ul class="benefit-list">
+            <li>Reduced wasted ad spend</li>
+            <li>Faster campaign optimization cycles</li>
+            <li>Better targeting precision</li>
+            <li>More time for strategic decisions</li>
+          </ul>
+        </div>
+        <div class="example-box">
+          <h4>Practical example</h4>
+          <p>Paste your campaign data (CPC, CTR, ROAS, conversion rate) → AI summarizes <strong>what's working, what should be paused, and which products should scale</strong> — with actionable next steps.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. MARKETING TEAM -->
+    <div class="dept-section" id="marketing" data-search="marketing social media instagram reels creative branding content caption email push whatsapp influencer">
+      <div class="dept-header">
+        <div class="dept-icon-lg" style="background:rgba(67,232,176,0.1); color:#43e8b0; font-size:28px;">📣</div>
+        <div>
+          <h2>Marketing & Social Media Team</h2>
+          <p>Instagram · Reels · Email · WhatsApp · Brand Content</p>
+        </div>
+      </div>
+      <div class="dept-tags">
+        <span class="tag">#Marketing</span><span class="tag">#SocialMedia</span><span class="tag">#Instagram</span><span class="tag">#Reels</span><span class="tag">#Creative</span><span class="tag">#Branding</span>
+      </div>
+      <div class="dept-body">
+        <div class="dept-col">
+          <h4>How AI helps</h4>
+          <ul class="feature-list">
+            <li>Generate Instagram captions and hashtag sets</li>
+            <li>Write Reels scripts and video hooks</li>
+            <li>Produce ad creative copy at scale</li>
+            <li>Draft email campaigns and push notifications</li>
+            <li>Create WhatsApp marketing messages</li>
+            <li>Build influencer briefs in minutes</li>
+          </ul>
+        </div>
+        <div class="dept-col">
+          <h4>Key benefits</h4>
+          <ul class="benefit-list">
+            <li>10x faster content production</li>
+            <li>More campaigns tested simultaneously</li>
+            <li>Consistent brand voice across channels</li>
+            <li>Reduced creative bottlenecks</li>
+          </ul>
+        </div>
+        <div class="example-box">
+          <h4>Practical example</h4>
+          <p>Upload a <strong>product image</strong> → AI generates a Reel script, ad hook, carousel content, email copy, and influencer brief — all ready to publish.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. CUSTOMER SUPPORT -->
+    <div class="dept-section" id="support" data-search="customer support chatbot automation replies tickets refund order tracking return delivery queries faq">
+      <div class="dept-header">
+        <div class="dept-icon-lg" style="background:rgba(255,200,50,0.1); color:#ffc832; font-size:28px;">💬</div>
+        <div>
+          <h2>Customer Support Team</h2>
+          <p>Order tracking · Refunds · Returns · FAQs · 24/7 automation</p>
+        </div>
+      </div>
+      <div class="dept-tags">
+        <span class="tag">#CustomerSupport</span><span class="tag">#Chatbot</span><span class="tag">#SupportAutomation</span><span class="tag">#CustomerExperience</span>
+      </div>
+      <div class="dept-body">
+        <div class="dept-col">
+          <h4>How AI helps</h4>
+          <ul class="feature-list">
+            <li>Auto-reply to common FAQs instantly</li>
+            <li>Handle order tracking queries automatically</li>
+            <li>Summarize long support ticket threads</li>
+            <li>Suggest best responses to agents</li>
+            <li>Escalate complex issues to humans smartly</li>
+            <li>Improve first-response time dramatically</li>
+          </ul>
+        </div>
+        <div class="dept-col">
+          <h4>Key benefits</h4>
+          <ul class="benefit-list">
+            <li>24/7 customer support coverage</li>
+            <li>Faster average response time</li>
+            <li>Reduced manual ticket workload</li>
+            <li>Higher customer satisfaction scores</li>
+          </ul>
+        </div>
+        <div class="example-box">
+          <h4>Common queries AI handles</h4>
+          <p><strong>Order tracking · Refund status · Return requests · Product questions · Delivery delay updates</strong> — all handled automatically without agent involvement.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. OPERATIONS -->
+    <div class="dept-section" id="operations" data-search="operations inventory forecasting supply chain analytics demand sku reorder stockout slow moving">
+      <div class="dept-header">
+        <div class="dept-icon-lg" style="background:rgba(108,99,255,0.12); color:#a59fff; font-size:28px;">📦</div>
+        <div>
+          <h2>Operations & Inventory Team</h2>
+          <p>Demand forecasting · Supply chain · SKU management · Analytics</p>
+        </div>
+      </div>
+      <div class="dept-tags">
+        <span class="tag">#Operations</span><span class="tag">#Inventory</span><span class="tag">#Forecasting</span><span class="tag">#SupplyChain</span><span class="tag">#Analytics</span>
+      </div>
+      <div class="dept-body">
+        <div class="dept-col">
+          <h4>How AI helps</h4>
+          <ul class="feature-list">
+            <li>Forecast demand based on historical sales data</li>
+            <li>Identify slow-moving or dead inventory early</li>
+            <li>Predict optimal reorder timing per SKU</li>
+            <li>Analyze seasonal sales trends automatically</li>
+            <li>Detect unusual sales pattern anomalies</li>
+            <li>Generate inventory health reports</li>
+          </ul>
+        </div>
+        <div class="dept-col">
+          <h4>Key benefits</h4>
+          <ul class="benefit-list">
+            <li>Reduced stockouts during peak season</li>
+            <li>Better cash flow through smart reordering</li>
+            <li>Lower warehousing costs from dead stock</li>
+            <li>Data-driven procurement decisions</li>
+          </ul>
+        </div>
+        <div class="example-box">
+          <h4>Practical example</h4>
+          <p>AI analyzes <strong>historical sales + seasonal trends + ad performance</strong> to predict which SKUs may run out soon and which products need to be reordered — before stockouts happen.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6. DESIGN -->
+    <div class="dept-section" id="design" data-search="design creative product images branding visual content banners mockups background removal lifestyle">
+      <div class="dept-header">
+        <div class="dept-icon-lg" style="background:rgba(255,107,107,0.1); color:#ff9999; font-size:28px;">🎨</div>
+        <div>
+          <h2>Design & Creative Team</h2>
+          <p>Product images · Banners · Mockups · Brand assets · Presentations</p>
+        </div>
+      </div>
+      <div class="dept-tags">
+        <span class="tag">#Design</span><span class="tag">#Creative</span><span class="tag">#ProductImages</span><span class="tag">#Branding</span><span class="tag">#VisualContent</span>
+      </div>
+      <div class="dept-body">
+        <div class="dept-col">
+          <h4>How AI helps</h4>
+          <ul class="feature-list">
+            <li>Remove image backgrounds in one click</li>
+            <li>Create promotional banners at scale</li>
+            <li>Generate product lifestyle mockups</li>
+            <li>Resize creatives for every platform format</li>
+            <li>Build presentations from text prompts</li>
+            <li>Generate on-brand social media templates</li>
+          </ul>
+        </div>
+        <div class="dept-col">
+          <h4>Key benefits</h4>
+          <ul class="benefit-list">
+            <li>Faster creative turnaround times</li>
+            <li>Less repetitive manual editing work</li>
+            <li>Scale creative production without extra headcount</li>
+            <li>Consistent brand aesthetics at scale</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- 7. LEADERSHIP -->
+    <div class="dept-section" id="leadership" data-search="leadership management reporting decision making strategy dashboards presentations business analysis">
+      <div class="dept-header">
+        <div class="dept-icon-lg" style="background:rgba(67,232,176,0.1); color:#43e8b0; font-size:28px;">🏆</div>
+        <div>
+          <h2>Leadership & Management Team</h2>
+          <p>Reports · Dashboards · Strategy · Business decisions</p>
+        </div>
+      </div>
+      <div class="dept-tags">
+        <span class="tag">#Leadership</span><span class="tag">#Management</span><span class="tag">#Reporting</span><span class="tag">#DecisionMaking</span><span class="tag">#BusinessStrategy</span>
+      </div>
+      <div class="dept-body">
+        <div class="dept-col">
+          <h4>How AI helps</h4>
+          <ul class="feature-list">
+            <li>Summarize lengthy sales & operations reports</li>
+            <li>Analyze performance across categories</li>
+            <li>Generate executive dashboards from raw data</li>
+            <li>Create board-ready presentations quickly</li>
+            <li>Support strategic scenario planning</li>
+            <li>Extract insights from competitor data</li>
+          </ul>
+        </div>
+        <div class="dept-col">
+          <h4>Key benefits</h4>
+          <ul class="benefit-list">
+            <li>Faster, more confident decision-making</li>
+            <li>Better visibility across all business units</li>
+            <li>More time for strategy vs. data crunching</li>
+            <li>Improved executive communication</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- 8. HR -->
+    <div class="dept-section" id="hr" data-search="hr training documentation hiring sop onboarding job description meeting summaries">
+      <div class="dept-header">
+        <div class="dept-icon-lg" style="background:rgba(255,200,50,0.1); color:#ffc832; font-size:28px;">🧑‍💼</div>
+        <div>
+          <h2>HR & Training Team</h2>
+          <p>SOPs · Onboarding · Hiring · Training materials · Documentation</p>
+        </div>
+      </div>
+      <div class="dept-tags">
+        <span class="tag">#HR</span><span class="tag">#Training</span><span class="tag">#Documentation</span><span class="tag">#Hiring</span><span class="tag">#SOP</span>
+      </div>
+      <div class="dept-body">
+        <div class="dept-col">
+          <h4>How AI helps</h4>
+          <ul class="feature-list">
+            <li>Draft detailed job descriptions instantly</li>
+            <li>Create comprehensive onboarding documents</li>
+            <li>Build standard operating procedures (SOPs)</li>
+            <li>Summarize team meetings with action items</li>
+            <li>Organize and structure training materials</li>
+            <li>Write HR policy documents and handbooks</li>
+          </ul>
+        </div>
+        <div class="dept-col">
+          <h4>Key benefits</h4>
+          <ul class="benefit-list">
+            <li>Faster documentation creation</li>
+            <li>Structured and consistent onboarding</li>
+            <li>Better internal knowledge management</li>
+            <li>Reduced time on administrative writing</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- 9. D2C / SHOPIFY -->
+    <div class="dept-section" id="d2c" data-search="shopify d2c website conversion rate ecommerce landing page seo product pages email personalization">
+      <div class="dept-header">
+        <div class="dept-icon-lg" style="background:rgba(108,99,255,0.12); color:#a59fff; font-size:28px;">🛒</div>
+        <div>
+          <h2>D2C Website & Shopify Teams</h2>
+          <p>Conversion optimization · SEO · Product pages · Email journeys</p>
+        </div>
+      </div>
+      <div class="dept-tags">
+        <span class="tag">#Shopify</span><span class="tag">#D2C</span><span class="tag">#Website</span><span class="tag">#ConversionRate</span><span class="tag">#EcommerceWebsite</span>
+      </div>
+      <div class="dept-body">
+        <div class="dept-col">
+          <h4>How AI helps</h4>
+          <ul class="feature-list">
+            <li>Personalize product recommendations for visitors</li>
+            <li>Generate high-converting landing page content</li>
+            <li>Improve on-page SEO across all product pages</li>
+            <li>Optimize product page copy for conversion</li>
+            <li>Automate post-purchase email journeys</li>
+            <li>Write upsell and cross-sell messaging</li>
+          </ul>
+        </div>
+        <div class="dept-col">
+          <h4>Key benefits</h4>
+          <ul class="benefit-list">
+            <li>Higher conversion rates</li>
+            <li>Improved customer lifetime value</li>
+            <li>Higher average order value from upsells</li>
+            <li>Better organic search traffic</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- 10. AUTOMATION -->
+    <div class="dept-section" id="automation" data-search="automation productivity nocode workflow efficiency zapier make trigger order slack email alert ticket">
+      <div class="dept-header">
+        <div class="dept-icon-lg" style="background:rgba(67,232,176,0.1); color:#43e8b0; font-size:28px;">⚡</div>
+        <div>
+          <h2>Automation & Productivity</h2>
+          <p>No-code workflows · App integrations · Triggered automations</p>
+        </div>
+      </div>
+      <div class="dept-tags">
+        <span class="tag">#Automation</span><span class="tag">#Productivity</span><span class="tag">#NoCode</span><span class="tag">#Workflow</span><span class="tag">#Efficiency</span>
+      </div>
+      <div class="dept-body">
+        <div class="dept-col">
+          <h4>How AI helps</h4>
+          <ul class="feature-list">
+            <li>Move data automatically between apps</li>
+            <li>Send automated reports on schedule</li>
+            <li>Trigger actions based on business events</li>
+            <li>Reduce repetitive copy-paste manual tasks</li>
+            <li>Connect CRM, Slack, email & inventory tools</li>
+          </ul>
+        </div>
+        <div class="dept-col">
+          <h4>Example automations</h4>
+          <ul class="benefit-list">
+            <li>New order → Slack notification to fulfilment</li>
+            <li>Low stock detected → Automatic email alert</li>
+            <li>Customer complaint → Support ticket created</li>
+            <li>Daily sales → Summary report to leadership</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ─── PROMPT ENGINEERING ─── -->
+<section>
+  <div class="container">
+    <div class="section-label">Prompt Engineering</div>
+    <h2 class="section-title">Better prompts = better results</h2>
+    <p style="color:var(--muted); max-width:600px; margin-bottom:8px; font-size:15px;">The quality of your AI output depends entirely on how you communicate with it. A specific, detailed prompt produces dramatically better results than a vague one.</p>
+    <div class="prompt-pair">
+      <div class="prompt-box weak">
+        <div class="prompt-label">❌ Weak prompt</div>
+        <div class="prompt-text">"Write product content."</div>
+      </div>
+      <div class="prompt-box better">
+        <div class="prompt-label">✓ Better prompt</div>
+        <div class="prompt-text">"Write an Amazon SEO-friendly title and 5 bullet points for a premium oversized cotton t-shirt targeting men aged 18–30. Include keywords: oversized fit, 100% cotton, streetwear."</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── MINDSET ─── -->
+<section>
+  <div class="container">
+    <div class="section-label">Mindset</div>
+    <h2 class="section-title">The right way to think about AI</h2>
+    <div class="mindset-grid">
+      <div class="mindset-card c1">
+        <div class="mindset-num">01</div>
+        <h3>AI amplifies people</h3>
+        <p>AI is not replacing jobs — it's helping people work faster, make smarter decisions, and focus on creative and strategic work.</p>
+      </div>
+      <div class="mindset-card c2">
+        <div class="mindset-num">02</div>
+        <h3>Early movers win</h3>
+        <p>Teams that learn AI early gain a major competitive advantage. Productivity gaps between AI-native and AI-naive teams will widen fast.</p>
+      </div>
+      <div class="mindset-card c3">
+        <div class="mindset-num">03</div>
+        <h3>Human + AI = future</h3>
+        <p>The future belongs to businesses that combine human creativity with AI-powered productivity — not one or the other.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── CTA ─── -->
+<div class="cta-section">
+  <div class="cta-glow"></div>
+  <h2>Start your AI learning journey</h2>
+  <p>Employees are encouraged to take the Claude 101 training — covering prompt engineering, AI fundamentals, and practical workflows.</p>
+  <a href="https://anthropic.skilljar.com/claude-101" target="_blank" class="cta-btn">
+    Start Claude 101 Training →
+  </a>
+</div>
+
+<footer>
+  <div>AI in E-commerce · Complete Guide for Teams Across Amazon, Flipkart, Meesho, Myntra &amp; D2C Brands</div>
+  <div style="margin-top:6px; color:var(--muted2);">Covers: Listings · Ads · Marketing · Support · Operations · Design · Leadership · HR · D2C · Automation</div>
+</footer>
+
+<script>
+  function navigateToDept(val) {
+    if (!val) return;
+    const el = document.getElementById(val);
+    if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    document.getElementById('dept-select').value = '';
+  }
+
+  function handleSearch(query) {
+    const q = query.toLowerCase().trim();
+    const overviewCards = document.querySelectorAll('#overview-grid .overview-card');
+    const toolCards = document.querySelectorAll('#tools-grid .tool-card');
+    const deptSections = document.querySelectorAll('.dept-section');
+    const noResults = document.getElementById('dept-no-results');
+
+    if (!q) {
+      overviewCards.forEach(c => c.classList.remove('search-hidden', 'search-match'));
+      toolCards.forEach(c => c.classList.remove('search-hidden', 'search-match'));
+      deptSections.forEach(c => c.classList.remove('search-hidden', 'search-match'));
+      noResults.style.display = 'none';
+      return;
+    }
+
+    let anyDeptVisible = false;
+
+    overviewCards.forEach(card => {
+      const text = (card.dataset.search + ' ' + card.innerText).toLowerCase();
+      if (text.includes(q)) {
+        card.classList.remove('search-hidden');
+        card.classList.add('search-match');
+      } else {
+        card.classList.add('search-hidden');
+        card.classList.remove('search-match');
+      }
+    });
+
+    toolCards.forEach(card => {
+      const text = (card.dataset.search + ' ' + card.innerText).toLowerCase();
+      if (text.includes(q)) {
+        card.classList.remove('search-hidden');
+        card.classList.add('search-match');
+      } else {
+        card.classList.add('search-hidden');
+        card.classList.remove('search-match');
+      }
+    });
+
+    deptSections.forEach(section => {
+      const text = (section.dataset.search + ' ' + section.innerText).toLowerCase();
+      if (text.includes(q)) {
+        section.classList.remove('search-hidden');
+        section.classList.add('search-match');
+        anyDeptVisible = true;
+      } else {
+        section.classList.add('search-hidden');
+        section.classList.remove('search-match');
+      }
+    });
+
+    noResults.style.display = anyDeptVisible ? 'none' : 'block';
+  }
+</script>
+
+</body>
+</html>
